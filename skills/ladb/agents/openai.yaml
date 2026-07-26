@@ -1,0 +1,4 @@
+interface:
+  display_name: "LADB Local Agent Database"
+  short_description: "Store and retrieve durable local agent knowledge"
+  default_prompt: "Use $ladb to search prior project knowledge before recording new durable decisions."
