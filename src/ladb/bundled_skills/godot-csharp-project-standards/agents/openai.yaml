@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot C# 项目工程规范"
+  short_description: "规范 Godot C# 项目的架构、目录、生命周期、资源与 Git 管理"
+  default_prompt: "使用 $godot-csharp-project-standards 按规范创建、修改或审查当前 Godot C# 项目。"

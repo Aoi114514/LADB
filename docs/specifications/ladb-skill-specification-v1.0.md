@@ -2,6 +2,8 @@
 
 # Local Agent Database Skill Specification
 
+> 本文件是 LADB v1.0 的原始设计规范，归档于 `docs/specifications/`。
+
 ## 1. Overview
 
 LADB (Local Agent Database) is a local-first cognitive storage layer for

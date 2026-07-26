@@ -84,10 +84,11 @@ LADB 将智能体指南作为只读 MCP 资源发布，使客户端能够发现�
 - `ladb://skills/{skill_name}/{file_path*}`：内置的 `SKILL.md`、UI 元数据或
   被引用的 Markdown 文件
 
-内置内容包括 LADB 记忆工作流，以及与具体领域无关的
-`engineering-project-standards` 工程指南。仓库中的镜像文件仍保留在 `skills/`
-目录下，可直接安装到支持文件系统技能的客户端。MCP 资源只负责公开内容，不会
-写入客户端配置或技能目录。
+内置内容包括 LADB 记忆工作流、与具体领域无关的
+`engineering-project-standards` 工程指南，以及
+`godot-csharp-project-standards` Godot C# 开发规范。仓库中的镜像文件仍保留在
+`skills/` 目录下，可直接安装到支持文件系统技能的客户端。MCP 资源只负责公开
+内容，不会写入客户端配置或技能目录。
 
 ## 核心工具
 

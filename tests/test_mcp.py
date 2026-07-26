@@ -53,12 +53,20 @@ def test_mcp_lists_and_calls_core_tools(service):
             index = json.loads(index_result[0].text)
             assert {item["name"] for item in index["skills"]} == {
                 "engineering-project-standards",
+                "godot-csharp-project-standards",
                 "ladb",
             }
             skill_result = await client.read_resource(
                 "ladb://skills/engineering-project-standards/SKILL.md"
             )
             assert "name: engineering-project-standards" in skill_result[0].text
+            godot_skill_result = await client.read_resource(
+                "ladb://skills/godot-csharp-project-standards/SKILL.md"
+            )
+            assert (
+                "name: godot-csharp-project-standards"
+                in godot_skill_result[0].text
+            )
 
     asyncio.run(exercise())
 

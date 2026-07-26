@@ -10,14 +10,24 @@ from ladb.bundled_skills import list_bundled_skills, read_bundled_skill_file
 def test_bundled_skill_registry_and_reads():
     skills = {item["name"]: item for item in list_bundled_skills()}
 
-    assert set(skills) == {"engineering-project-standards", "ladb"}
+    assert set(skills) == {
+        "engineering-project-standards",
+        "godot-csharp-project-standards",
+        "ladb",
+    }
     assert skills["engineering-project-standards"]["entry_uri"] == (
         "ladb://skills/engineering-project-standards/SKILL.md"
     )
     assert "references/architecture.md" in (
         skills["engineering-project-standards"]["files"]
     )
+    assert "references/standard-v1.0.md" in (
+        skills["godot-csharp-project-standards"]["files"]
+    )
     assert read_bundled_skill_file("ladb", "SKILL.md").startswith("---\nname: ladb")
+    assert read_bundled_skill_file(
+        "godot-csharp-project-standards", "SKILL.md"
+    ).startswith("---\nname: godot-csharp-project-standards")
 
 
 @pytest.mark.parametrize(
