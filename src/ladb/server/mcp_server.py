@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
+from ladb.bundled_skills import list_bundled_skills, read_bundled_skill_file
 from ladb.config import Settings
 from ladb.service import LADBService
 
@@ -39,9 +41,31 @@ def create_mcp_server(
         instructions=(
             "Local-first cognitive storage for durable memories, behavioral "
             "experience, knowledge graphs, session state, and controlled domain "
-            "schemas. Search existing memory before writing duplicates."
+            "schemas. Search existing memory before writing duplicates. "
+            "Read ladb://skills to discover the agent guidance bundled with LADB."
         ),
     )
+
+    @mcp.resource(
+        "ladb://skills",
+        mime_type="application/json",
+        annotations={"readOnlyHint": True, "idempotentHint": True},
+    )
+    def bundled_skill_index() -> str:
+        """List the agent skills distributed with this LADB installation."""
+        return json.dumps(
+            {"schema_version": 1, "skills": list_bundled_skills()},
+            ensure_ascii=False,
+        )
+
+    @mcp.resource(
+        "ladb://skills/{skill_name}/{file_path*}",
+        mime_type="text/plain",
+        annotations={"readOnlyHint": True, "idempotentHint": True},
+    )
+    def bundled_skill_file(skill_name: str, file_path: str) -> str:
+        """Read one file from an agent skill distributed with LADB."""
+        return read_bundled_skill_file(skill_name, file_path)
 
     @mcp.tool
     def memory_write(

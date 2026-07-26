@@ -1,6 +1,7 @@
 include README.md
 include LADB_Local_Agent_Database_Skill_Specification_v1.0.md
 recursive-include src/ladb/database/migrations *.sql
+recursive-include src/ladb/bundled_skills *.md *.yaml
 recursive-include src/ladb/prompts *.md
 recursive-include skills/ladb *.md *.yaml
-
+recursive-include skills/engineering-project-standards *.md *.yaml

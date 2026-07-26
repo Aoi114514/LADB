@@ -1,0 +1,11 @@
+[mcp_servers.ladb]
+command = "/mnt/E/AnsProject/LADB/.venv/bin/ladb"
+cwd = "/mnt/E/AnsProject/LADB"
+enabled = true
+required = true
+startup_timeout_sec = 20
+tool_timeout_sec = 60
+
+[mcp_servers.ladb.env]
+LADB_DATABASE_PATH = "/mnt/E/AnsProject/LADB/.ladb/ladb.sqlite3"
+

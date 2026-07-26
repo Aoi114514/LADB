@@ -1,29 +1,27 @@
 # LADB
 
-LADB is a local-first cognitive storage layer for AI agents. It combines durable
-memory, session state, project knowledge, a knowledge graph, behavior and
-experience logs, conservative memory extraction, reflection, and controlled
-schema evolution in one SQLite database.
+LADB 是面向 AI 智能体的本地优先认知存储层。它在一个 SQLite 数据库中整合了
+持久记忆、会话状态、项目知识、知识图谱、行为与经验日志、保守式记忆提取、
+反思，以及受控的模式演进。
 
-It is deliberately not a chat-history database. Writes below importance `0.5`
-are ignored, duplicate content is merged, medium-value knowledge decays, and
-retrieval reinforces accessed knowledge.
+LADB 并不是聊天记录数据库。重要性低于 `0.5` 的写入会被忽略，重复内容会被
+合并，中等价值的知识会随时间衰减，而检索行为会强化被访问的知识。
 
-## Highlights
+## 功能亮点
 
-- FastMCP 3 server with stdio, Streamable HTTP, HTTP, and SSE transports
-- SQLite WAL mode, foreign keys, FTS5, versioned transactional migrations
-- hybrid search over semantic similarity, FTS5, importance, recency, and access
-- deterministic offline hashing embeddings with a replaceable provider protocol
-- optional local `sentence-transformers` adapter that never downloads on its own
-- entity/relation graph with bounded traversal and automatic memory indexing
-- event, experience, reflection, and persistent session APIs
-- safe additive domain schemas with identifier and type validation
-- project, algorithm experiment, and design-decision records
+- 基于 FastMCP 3 的服务端，支持 stdio、Streamable HTTP、HTTP 和 SSE 传输
+- 支持 SQLite WAL 模式、外键、FTS5 和带版本的事务迁移
+- 综合语义相似度、FTS5、重要性、时效性和访问情况的混合检索
+- 确定性、可离线运行的哈希嵌入，并提供可替换的提供器协议
+- 可选的本地 `sentence-transformers` 适配器，不会自行下载模型
+- 支持有限深度遍历和自动记忆索引的实体/关系图谱
+- 提供事件、经验、反思和持久会话 API
+- 通过标识符和类型校验实现安全的增量式领域模式
+- 支持项目、算法实验和设计决策记录
 
-## Install
+## 安装
 
-Python 3.11 or newer is required.
+需要 Python 3.11 或更高版本。
 
 ```bash
 python -m venv .venv
@@ -31,39 +29,38 @@ python -m venv .venv
 pip install -e .
 ```
 
-For development:
+开发环境还需安装开发依赖：
 
 ```bash
 pip install -e '.[dev]'
 pytest
 ```
 
-The default database is
-`$XDG_DATA_HOME/ladb/ladb.sqlite3` or
-`~/.local/share/ladb/ladb.sqlite3`.
+默认数据库路径为 `$XDG_DATA_HOME/ladb/ladb.sqlite3`；如果未设置
+`$XDG_DATA_HOME`，则使用 `~/.local/share/ladb/ladb.sqlite3`。
 
-## Run
+## 运行
 
-STDIO (the default):
+STDIO（默认方式）：
 
 ```bash
 ladb
 ```
 
-Streamable HTTP:
+Streamable HTTP：
 
 ```bash
 ladb --transport streamable-http --host 127.0.0.1 --port 8000
 ```
 
-Maintenance:
+维护命令：
 
 ```bash
 ladb --health
 ladb --rebuild-index
 ```
 
-Example MCP client configuration:
+MCP 客户端配置示例：
 
 ```json
 {
@@ -78,39 +75,51 @@ Example MCP client configuration:
 }
 ```
 
-## Required tools
+## 内置技能
 
-The specification's four core tools are:
+LADB 将智能体指南作为只读 MCP 资源发布，使客户端能够发现当前服务端随附的
+确切技能文件：
 
-- `memory_write`: durable, deduplicated memory writes
-- `memory_search`: hybrid retrieval with access reinforcement
-- `knowledge_query`: bounded graph query and relationship traversal
-- `event_record`: action/reason/result recording
+- `ladb://skills`：JSON 索引，包含技能名称、描述、文件和入口 URI
+- `ladb://skills/{skill_name}/{file_path*}`：内置的 `SKILL.md`、UI 元数据或
+  被引用的 Markdown 文件
 
-The server also exposes entity/relation writes, experience and reflection tools,
-memory extraction, session state, safe schema evolution, game-development
-records, and health checks. Tool schemas are generated from typed Python
-signatures by FastMCP.
+内置内容包括 LADB 记忆工作流，以及与具体领域无关的
+`engineering-project-standards` 工程指南。仓库中的镜像文件仍保留在 `skills/`
+目录下，可直接安装到支持文件系统技能的客户端。MCP 资源只负责公开内容，不会
+写入客户端配置或技能目录。
 
-## Embeddings
+## 核心工具
 
-The default `hash` provider is deterministic and fully offline:
+规范定义了四个核心工具：
+
+- `memory_write`：持久化、自动去重的记忆写入
+- `memory_search`：带访问强化机制的混合检索
+- `knowledge_query`：有限深度的图谱查询与关系遍历
+- `event_record`：记录操作、原因和结果
+
+服务端还提供实体/关系写入、经验与反思工具、记忆提取、会话状态、安全的模式演进、
+游戏开发记录和健康检查。FastMCP 会根据带类型标注的 Python 函数签名生成工具模式。
+
+## 嵌入
+
+默认的 `hash` 提供器具有确定性，并且完全离线运行：
 
 ```bash
 export LADB_EMBEDDING_PROVIDER=hash
 export LADB_EMBEDDING_DIMENSION=256
 ```
 
-To use a model already present on disk:
+如需使用磁盘中已有的模型：
 
 ```bash
 pip install -e '.[sentence-transformers]'
 export LADB_EMBEDDING_PROVIDER='sentence-transformers:/models/bge-small'
 ```
 
-LADB passes `local_files_only=True`; missing models fail rather than triggering a
-network download. Custom applications can implement
-`ladb.vector.embedding.EmbeddingProvider` and pass it to `LADBService`.
+LADB 会传入 `local_files_only=True`；模型缺失时操作会失败，而不会触发网络下载。
+自定义应用可以实现 `ladb.vector.embedding.EmbeddingProvider`，并将其实例传给
+`LADBService`。
 
 ## Python API
 
@@ -129,17 +138,16 @@ service.memory_write(
 results = service.memory_search("generation retry performance")
 ```
 
-## Configuration
+## 配置
 
-| Variable | Default | Purpose |
+| 环境变量 | 默认值 | 用途 |
 | --- | --- | --- |
-| `LADB_DATABASE_PATH` | user data directory | SQLite file |
-| `LADB_EMBEDDING_PROVIDER` | `hash` | embedding implementation |
-| `LADB_EMBEDDING_DIMENSION` | `256` | hash vector size |
-| `LADB_SEARCH_CANDIDATE_LIMIT` | `500` | semantic rerank pool |
-| `LADB_DECAY_LAMBDA` | `0.015` | daily exponential decay |
-| `LADB_REINFORCEMENT` | `0.02` | importance added on access |
+| `LADB_DATABASE_PATH` | 用户数据目录 | SQLite 数据库文件 |
+| `LADB_EMBEDDING_PROVIDER` | `hash` | 嵌入实现 |
+| `LADB_EMBEDDING_DIMENSION` | `256` | 哈希向量维度 |
+| `LADB_SEARCH_CANDIDATE_LIMIT` | `500` | 语义重排候选池大小 |
+| `LADB_DECAY_LAMBDA` | `0.015` | 每日指数衰减系数 |
+| `LADB_REINFORCEMENT` | `0.02` | 每次访问增加的重要性 |
 
-Extension schemas are strictly additive and namespaced as `ladb_ext_*`.
-Arbitrary SQL is never accepted from MCP callers.
-
+扩展模式只允许增量变更，并统一使用 `ladb_ext_*` 命名空间。MCP 调用方无法提交
+任意 SQL。

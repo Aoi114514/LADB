@@ -37,6 +37,9 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 ladb = [
+  "bundled_skills/*/*.md",
+  "bundled_skills/*/agents/*.yaml",
+  "bundled_skills/*/references/*.md",
   "database/migrations/*.sql",
   "prompts/*.md",
 ]

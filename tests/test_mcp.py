@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import importlib.util
+import json
 
 import pytest
 
@@ -41,4 +42,42 @@ def test_mcp_lists_and_calls_core_tools(service):
             )
             assert search.data[0]["content"] == "MCP tools expose local knowledge"
 
+            resources = {str(item.uri) for item in await client.list_resources()}
+            assert "ladb://skills" in resources
+            templates = {
+                str(item.uriTemplate)
+                for item in await client.list_resource_templates()
+            }
+            assert "ladb://skills/{skill_name}/{file_path*}" in templates
+            index_result = await client.read_resource("ladb://skills")
+            index = json.loads(index_result[0].text)
+            assert {item["name"] for item in index["skills"]} == {
+                "engineering-project-standards",
+                "ladb",
+            }
+            skill_result = await client.read_resource(
+                "ladb://skills/engineering-project-standards/SKILL.md"
+            )
+            assert "name: engineering-project-standards" in skill_result[0].text
+
     asyncio.run(exercise())
+
+
+def test_mcp_skill_resources_do_not_initialize_storage(tmp_path):
+    from fastmcp import Client
+
+    from ladb.config import Settings
+    from ladb.server.mcp_server import create_mcp_server
+
+    database_path = tmp_path / "unused.sqlite3"
+
+    async def exercise() -> None:
+        server = create_mcp_server(
+            settings=Settings(database_path=database_path)
+        )
+        async with Client(server) as client:
+            result = await client.read_resource("ladb://skills")
+            assert json.loads(result[0].text)["skills"]
+
+    asyncio.run(exercise())
+    assert not database_path.exists()
